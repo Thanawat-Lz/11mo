@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Interactive Bear Couple</title>
+    <style>
+        :root {
+            --bg-color: #ffeef2;
+            --bear-brown: #a67c52;
+            --bear-white: #ffffff;
+            --pink-blush: rgba(255, 182, 193, 0.8);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle, #fff0f3 0%, #ffeef2 100%);
+            font-family: 'Kanit', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 105, 180, 0.2);
+            pointer-events: none;
+            animation: floatUp linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(110vh); opacity: 1; }
+            to { transform: translateY(-10vh); opacity: 0; }
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            gap: 40px;
+            position: relative;
+            z-index: 10;
+            perspective: 1000px; /* เพิ่มมิติความลึก */
+        }
+
+        @media (max-width: 600px) {
+            .container { flex-direction: column; gap: 60px; }
+        }
+
+        .bear-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            transition: transform 0.1s ease-out; /* ความนุ่มนวลในการตามเมาส์ */
+            will-change: transform;
+        }
+
+        .speech-bubble {
+            position: absolute;
+            top: -90px;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 18px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            font-size: 14px;
+            border: 2px solid #ffcad4;
+            pointer-events: auto;
+            z-index: 30;
+        }
+
+        .bear {
+            position: relative;
+            width: 170px;
+            height: 210px;
+            background: var(--color);
+            border-radius: 80px 80px 60px 60px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        /* หูหมี */
+        .bear::before, .bear::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: var(--color);
+            border-radius: 50%;
+            top: -10px;
+            z-index: -1;
+        }
+        .bear::before { left: -5px; }
+        .bear::after { right: -5px; }
+
+        .face-container {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 100px;
+            background: #fff;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .face-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ส่วนแก้มและแขน */
+        .blush {
+            position: absolute;
+            width: 20px;
+            height: 12px;
+            background: var(--pink-blush);
+            border-radius: 50%;
+            top: 90px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            filter: blur(2px);
+        }
+        .blush.left { left: 15px; }
+        .blush.right { right: 15px; }
+        .shy .blush { opacity: 1; }
+
+        .arm {
+            position: absolute;
+            width: 30px;
+            height: 60px;
+            background: var(--color);
+            border-radius: 15px;
+            top: 100px;
+            transition: transform 0.3s ease;
+        }
+        .arm.left { left: -18px; transform: rotate(20deg); transform-origin: top; }
+        .arm.right { right: -18px; transform: rotate(-20deg); transform-origin: top; }
+        
+        .shy .arm.left { transform: rotate(140deg); }
+        .shy .arm.right { transform: rotate(-140deg); }
+
+        .label {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #d63384;
+            pointer-events: none;
+        }
+
+        .heart-center { font-size: 40px; animation: beat 0.8s infinite; }
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: fly 0.8s forwards;
+            font-size: 20px;
+        }
+
+        @keyframes fly { to { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="bear-wrapper" id="bear1">
+            <div class="speech-bubble" contenteditable="true">มองตามมั้ย? 🐻</div>
+            <div class="bear" style="--color: var(--bear-brown);" onclick="makeShy(this)">
+                <div class="blush left"></div>
+                <div class="blush right"></div>
+                <div class="face-container">
+                    <img src="ss1.png" alt="Glong">
+                </div>
+                <div class="arm left"></div>
+                <div class="arm right"></div>
+            </div>
+            <div class="label">glong</div>
+        </div>
+
+        <div class="heart-center">❤️</div>
+
+        <div class="bear-wrapper" id="bear2">
+            <div class="speech-bubble" contenteditable="true">ไปไหนไปด้วย ✨</div>
+            <div class="bear" style="--color: var(--bear-white);" onclick="makeShy(this)">
+                <div class="blush left"></div>
+                <div class="blush right"></div>
+                <div class="face-container">
+                    <img src="ss2.png" alt="Gamkaieiei">
+                </div>
+                <div class="arm left"></div>
+                <div class="arm right"></div>
+            </div>
+            <div class="label">gamkaieiei</div>
+        </div>
+    </div>
+
+    <script>
+        const wrappers = document.querySelectorAll('.bear-wrapper');
+
+        function updatePosition(clientX, clientY) {
+            wrappers.forEach(wrapper => {
+                const rect = wrapper.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+
+                // คำนวณความห่างระหว่างเมาส์กับตัวหมี
+                const deltaX = (clientX - centerX) / window.innerWidth;
+                const deltaY = (clientY - centerY) / window.innerHeight;
+
+                // ปรับองศาการเอียง (ยิ่งห่างยิ่งเอียง)
+                const rotateX = deltaY * -30; // เอียงหน้า-หลัง
+                const rotateY = deltaX * 30;  // เอียงซ้าย-ขวา
+                const moveX = deltaX * 40;    // ขยับตัวตามแกน X
+                const moveY = deltaY * 40;    // ขยับตัวตามแกน Y
+
+                wrapper.style.transform = `translate(${moveX}px, ${moveY}px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+        }
+
+        // Mouse Move
+        document.addEventListener('mousemove', (e) => {
+            updatePosition(e.clientX, e.clientY);
+        });
+
+        // Touch Move (สำหรับมือถือ)
+        document.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                updatePosition(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        // ฟังก์ชันเขิน
+        function makeShy(element) {
+            const wrapper = element.parentElement;
+            if (wrapper.classList.contains('shy')) return;
+            wrapper.classList.add('shy');
+            
+            for(let i=0; i<6; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                p.innerHTML = '❤️';
+                p.style.left = '50%';
+                p.style.top = '50%';
+                p.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+                p.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+                wrapper.appendChild(p);
+                setTimeout(() => p.remove(), 800);
+            }
+            setTimeout(() => wrapper.classList.remove('shy'), 2000);
+        }
+
+        // หัวใจพื้นหลัง
+        setInterval(() => {
+            const heart = document.createElement('div');
+            heart.classList.add('bg-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 15 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }, 600);
+    </script>
+</body>
+</html>
